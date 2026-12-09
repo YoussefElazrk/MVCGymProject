@@ -1,0 +1,71 @@
+﻿@model IEnumerable<SessionDto>
+@{
+    ViewData["Title"] = "Sessions";
+}
+
+<header class="d-flex justify-content-between align-items-center mt-5 mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="text-primary-color mb-0">Sessions</h2>
+        <p class="text-muted mb-0">Everything scheduled in the gym</p>
+    </div>
+    <a asp-action="Create" class="btn btn-fill btn-sm">
+        <i class="bi bi-calendar-plus me-1"></i>New session
+    </a>
+</header>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-calendar-x display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">No sessions scheduled</h4>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var session in Model)
+        {
+            var headerClass = session.IsFinished ? "bg-secondary" : session.IsOngoing ? "bg-success" : "bg-primary-color";
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 session-card">
+                    <div class="card-header text-white py-3 @headerClass">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">@session.Description</h5>
+                            <span class="badge bg-light text-dark">@session.StatusLabel</span>
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <p class="info-item mb-2"><i class="bi bi-person-badge text-primary-color me-2"></i>@session.TrainerName</p>
+                        <p class="info-item mb-2"><i class="bi bi-tag text-primary-color me-2"></i>@session.CategoryName</p>
+                        <p class="info-item mb-2">
+                            <i class="bi bi-clock text-primary-color me-2"></i>
+                            @session.StartDate.ToString("dd MMM yyyy HH:mm") - @session.EndDate.ToString("HH:mm")
+                        </p>
+                        <p class="info-item mb-3">
+                            <i class="bi bi-people text-primary-color me-2"></i>
+                            @session.BookedCount of @session.Capacity booked
+                            @if (session.IsFull)
+                            {
+                                <span class="badge bg-danger ms-1">Full</span>
+                            }
+                        </p>
+
+                        <div class="mt-auto d-grid gap-2">
+                            <a asp-action="Details" asp-route-id="@session.Id" class="btn btn-outline btn-sm">
+                                <i class="bi bi-eye me-1"></i>View details
+                            </a>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Edit" asp-route-id="@session.Id" class="btn btn-outline btn-sm flex-fill">
+                                    <i class="bi bi-pencil me-1"></i>Edit
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@session.Id" class="btn btn-outline btn-sm flex-fill text-danger">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

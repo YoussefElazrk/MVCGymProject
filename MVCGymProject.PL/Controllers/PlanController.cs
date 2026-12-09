@@ -1,31 +1,81 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MVCGymProject.DAL.Models;
-using MVCGymProject.DAL.Repositories.Interfaces;
+using MVCGymProject.BLL.Services.Interfaces;
+using MVCGymProject.BLL.ViewModels;
 
 namespace MVCGymProject.PL.Controllers;
 
 public class PlanController : Controller
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IPlanService _planService;
 
-    public PlanController(IUnitOfWork unitOfWork)
+    public PlanController(IPlanService planService)
     {
-        _unitOfWork = unitOfWork;
+        _planService = planService;
     }
 
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var plans = await _unitOfWork.Repository<Plan>().GetAllAsync(ct: ct);
+        var plans = await _planService.GetAllAsync(ct);
         return View(plans);
     }
 
     public async Task<IActionResult> Details(int id, CancellationToken ct)
     {
-        var plan = await _unitOfWork.Repository<Plan>().GetByIdAsync(id, ct: ct);
+        var plan = await _planService.GetDetailsAsync(id, ct);
         if (plan is null)
         {
             return NotFound();
         }
+
         return View(plan);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, CancellationToken ct)
+    {
+        var model = await _planService.GetForEditAsync(id, ct);
+        if (model is null)
+        {
+            return NotFound();
+        }
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(PlanEditViewModel model, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var result = await _planService.UpdateAsync(model, ct);
+        if (!result.IsSuccess)
+        {
+            ModelState.AddModelError(string.Empty, result.Error!);
+            return View(model);
+        }
+
+        TempData["Success"] = "Plan updated.";
+        return RedirectToAction(nameof(Details), new { id = model.Id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Activate(int id, CancellationToken ct)
+    {
+        var result = await _planService.ToggleActiveAsync(id, ct);
+        if (!result.IsSuccess)
+        {
+            TempData["Error"] = result.Error;
+        }
+        else
+        {
+            TempData["Success"] = "Plan status changed.";
+        }
+
+        return RedirectToAction(nameof(Index));
     }
 }

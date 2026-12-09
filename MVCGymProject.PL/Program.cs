@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MVCGymProject.BLL;
 using MVCGymProject.DAL.Data;
 using MVCGymProject.DAL.Repositories.Classes;
 using MVCGymProject.DAL.Repositories.Interfaces;
@@ -18,6 +19,7 @@ public class Program
             options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
         builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+        builder.Services.AddBusinessLayer();
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.

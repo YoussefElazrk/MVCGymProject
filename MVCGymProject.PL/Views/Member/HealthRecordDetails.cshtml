@@ -1,0 +1,50 @@
+﻿@model HealthRecordDto
+@{
+    ViewData["Title"] = "Health record";
+    var memberName = ViewData["MemberName"] as string ?? "Member";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary-color text-white py-4 text-center">
+                <i class="bi bi-heart-pulse display-5 mb-2 d-block"></i>
+                <h4 class="mb-0">Health record</h4>
+                <small>@memberName</small>
+            </div>
+            <div class="card-body p-4">
+                <div class="row text-center g-3 mb-4">
+                    <div class="col-4">
+                        <div class="detail-box border rounded py-3">
+                            <div class="fw-bolder fs-4 text-primary-color">@Model.Height</div>
+                            <small class="text-muted">Height (cm)</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="detail-box border rounded py-3">
+                            <div class="fw-bolder fs-4 text-primary-color">@Model.Weight</div>
+                            <small class="text-muted">Weight (kg)</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="detail-box border rounded py-3">
+                            <div class="fw-bolder fs-4 text-primary-color">@Model.BloodType</div>
+                            <small class="text-muted">Blood type</small>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="text-muted text-uppercase fw-bolder">Notes</h6>
+                <p>@(string.IsNullOrWhiteSpace(Model.Note) ? "No notes recorded." : Model.Note)</p>
+
+                <h6 class="text-muted text-uppercase fw-bolder">Last update</h6>
+                <p class="mb-0">@Model.LastUpdate.ToString("dd MMM yyyy HH:mm")</p>
+            </div>
+            <div class="card-footer bg-white border-0 p-4">
+                <a asp-action="MemberDetails" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-outline">
+                    <i class="bi bi-arrow-left me-1"></i>Back to member
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
