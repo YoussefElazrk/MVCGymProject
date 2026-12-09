@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
@@ -6,6 +7,7 @@ using MVCGymProject.BLL.ViewModels;
 
 namespace MVCGymProject.PL.Controllers;
 
+[Authorize]
 public class SessionController : Controller
 {
     private readonly ISessionService _sessionService;
