@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.BLL.ViewModels;
+using MVCGymProject.BLL.Common;
+using MVCGymProject.DAL.Models.Enums;
 
 namespace MVCGymProject.PL.Controllers;
 
@@ -15,10 +17,17 @@ public class TrainerController : Controller
         _trainerService = trainerService;
     }
 
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(string? search, Specialty? specialty, int page = 1,
+        CancellationToken ct = default)
     {
-        var trainers = await _trainerService.GetAllAsync(ct);
-        return View(trainers);
+        var trainers = await _trainerService.GetPagedAsync(search, specialty, page, PagingDefaults.PageSize, ct);
+
+        return View(new TrainerListViewModel
+        {
+            Search = search,
+            Specialty = specialty,
+            Trainers = trainers
+        });
     }
 
     [HttpGet]

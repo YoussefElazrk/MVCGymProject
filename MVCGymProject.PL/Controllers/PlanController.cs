@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.BLL.ViewModels;
+using MVCGymProject.BLL.Common;
 
 namespace MVCGymProject.PL.Controllers;
 
@@ -15,10 +16,17 @@ public class PlanController : Controller
         _planService = planService;
     }
 
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(string? search, bool? isActive, int page = 1,
+        CancellationToken ct = default)
     {
-        var plans = await _planService.GetAllAsync(ct);
-        return View(plans);
+        var plans = await _planService.GetPagedAsync(search, isActive, page, PagingDefaults.PageSize, ct);
+
+        return View(new PlanListViewModel
+        {
+            Search = search,
+            IsActive = isActive,
+            Plans = plans
+        });
     }
 
     public async Task<IActionResult> Details(int id, CancellationToken ct)

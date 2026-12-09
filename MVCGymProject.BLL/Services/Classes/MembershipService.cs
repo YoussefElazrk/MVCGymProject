@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MVCGymProject.BLL.Common;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
@@ -23,14 +23,29 @@ public class MembershipService : IMembershipService
     private IGenericRepository<Member> Members => _unitOfWork.Repository<Member>();
     private IGenericRepository<Plan> Plans => _unitOfWork.Repository<Plan>();
 
-    public async Task<IEnumerable<MembershipDto>> GetAllAsync(CancellationToken ct = default)
+    public async Task<PagedResult<MembershipDto>> GetPagedAsync(string? search = null, string? status = null,
+        int page = 1, int pageSize = PagingDefaults.PageSize, CancellationToken ct = default)
     {
         var memberships = await Memberships.GetAllAsync(false, ct, ms => ms.Member, ms => ms.Plan);
+        var dtos = _mapper.Map<List<MembershipDto>>(memberships).AsEnumerable();
 
-        return _mapper.Map<List<MembershipDto>>(memberships)
-            .OrderByDescending(ms => ms.IsActive)
-            .ThenByDescending(ms => ms.EndDate)
-            .ToList();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            dtos = dtos.Where(ms =>
+                ms.MemberName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                ms.PlanName.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        dtos = status switch
+        {
+            "active" => dtos.Where(ms => ms.IsActive),
+            "expired" => dtos.Where(ms => !ms.IsActive),
+            _ => dtos
+        };
+
+        return PagedResult<MembershipDto>.Create(
+            dtos.OrderByDescending(ms => ms.IsActive).ThenByDescending(ms => ms.EndDate), page, pageSize);
     }
 
     public async Task<MembershipDto?> GetDetailsAsync(int id, CancellationToken ct = default)

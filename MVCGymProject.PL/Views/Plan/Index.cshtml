@@ -1,28 +1,61 @@
-﻿@model IEnumerable<PlanDto>
+@model PlanListViewModel
 @{
     ViewData["Title"] = "Plans";
 }
 
-<header class="d-flex justify-content-between mt-5 mb-4 align-items-center">
+<header class="d-flex justify-content-between mt-5 mb-4 align-items-center flex-wrap gap-3">
     <div>
         <h2 class="text-primary-color mb-0">Membership Plans</h2>
-        <p class="text-muted">Manage your gym membership packages</p>
+        <p class="text-muted mb-0">Manage your gym membership packages</p>
     </div>
 </header>
 
-@if (!Model.Any())
+<form method="get" asp-action="Index" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-5">
+                <label asp-for="Search" class="form-label fw-bold">Search</label>
+                <input asp-for="Search" class="form-control" placeholder="Plan name or description" />
+            </div>
+            <div class="col-6 col-lg-4">
+                <label asp-for="IsActive" class="form-label fw-bold">Status</label>
+                <select asp-for="IsActive" class="form-select">
+                    <option value="">Any</option>
+                    <option value="true">Active</option>
+                    <option value="false">Deactivated</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-3 d-flex gap-2">
+                <button type="submit" class="btn btn-fill btn-sm w-100">
+                    <i class="bi bi-search me-1"></i>Filter
+                </button>
+                <a asp-action="Index" class="btn btn-outline btn-sm w-100">Clear</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (Model.Plans.TotalCount == 0)
 {
-    @* No plans available *@
+    @* No plans to show, either the table is empty or the filters excluded everything *@
     <div class="text-center py-5">
         <i class="bi bi-inbox display-1 text-muted"></i>
-        <h4 class="mt-3 text-muted">No Plans Available</h4>
+        @if (Model.HasFilters)
+        {
+            <h4 class="mt-3 text-muted">No plan matches these filters</h4>
+            <p class="text-muted">Try a different search, or <a asp-action="Index">clear the filters</a>.</p>
+        }
+        else
+        {
+            <h4 class="mt-3 text-muted">No Plans Available</h4>
+        }
     </div>
 }
 else
 {
     <div class="row g-4">
         @* Loop through plans and display each plan in a card *@
-        @foreach (var plan in Model)
+        @foreach (var plan in Model.Plans.Items)
         {
             <div class="col-12 col-md-6 col-lg-4">
                 <div class="card h-100 shadow-sm border-0 plan-card">
@@ -80,4 +113,6 @@ else
             </div>
         }
     </div>
+
+    <partial name="_Pager" model="Model.Plans" />
 }

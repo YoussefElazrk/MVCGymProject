@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.BLL.ViewModels;
+using MVCGymProject.BLL.Common;
 
 namespace MVCGymProject.PL.Controllers;
 
@@ -17,10 +18,20 @@ public class SessionController : Controller
         _sessionService = sessionService;
     }
 
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(string? search, int? categoryId, string? status,
+        int page = 1, CancellationToken ct = default)
     {
-        var sessions = await _sessionService.GetAllAsync(ct);
-        return View(sessions);
+        var sessions = await _sessionService.GetPagedAsync(search, categoryId, status, page, PagingDefaults.PageSize, ct);
+        var lookups = await _sessionService.GetFormLookupsAsync(ct);
+
+        return View(new SessionListViewModel
+        {
+            Search = search,
+            CategoryId = categoryId,
+            Status = status,
+            Categories = lookups.Categories.ToList(),
+            Sessions = sessions
+        });
     }
 
     [HttpGet]

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MVCGymProject.BLL.Common;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
@@ -22,10 +22,26 @@ public class PlanService : IPlanService
     private IGenericRepository<Plan> Plans => _unitOfWork.Repository<Plan>();
     private IGenericRepository<Membership> Memberships => _unitOfWork.Repository<Membership>();
 
-    public async Task<IEnumerable<PlanDto>> GetAllAsync(CancellationToken ct = default)
+    public async Task<PagedResult<PlanDto>> GetPagedAsync(string? search = null, bool? isActive = null,
+        int page = 1, int pageSize = PagingDefaults.PageSize, CancellationToken ct = default)
     {
         var plans = await Plans.GetAllAsync(false, ct, p => p.Memberships);
-        return _mapper.Map<List<PlanDto>>(plans).OrderBy(p => p.Price).ToList();
+        var dtos = _mapper.Map<List<PlanDto>>(plans).AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            dtos = dtos.Where(p =>
+                p.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                p.Description.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (isActive.HasValue)
+        {
+            dtos = dtos.Where(p => p.IsActive == isActive.Value);
+        }
+
+        return PagedResult<PlanDto>.Create(dtos.OrderBy(p => p.Price), page, pageSize);
     }
 
     public async Task<PlanDetailsDto?> GetDetailsAsync(int id, CancellationToken ct = default)

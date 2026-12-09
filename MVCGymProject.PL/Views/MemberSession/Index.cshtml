@@ -1,4 +1,4 @@
-﻿@model BookingIndexDto
+@model BookingIndexDto
 @{
     ViewData["Title"] = "Session bookings";
 }
@@ -13,6 +13,41 @@
     </a>
 </header>
 
+<form method="get" asp-action="Index" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-8">
+                <label asp-for="Search" class="form-label fw-bold">Search</label>
+                <input asp-for="Search" class="form-control" placeholder="Session description or trainer" />
+            </div>
+            <div class="col-12 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn btn-fill btn-sm w-100">
+                    <i class="bi bi-search me-1"></i>Filter
+                </button>
+                <a asp-action="Index" class="btn btn-outline btn-sm w-100">Clear</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (!Model.OngoingSessions.Any() && !Model.UpcomingSessions.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-calendar-x display-1 text-muted"></i>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <h4 class="mt-3 text-muted">No session matches this search</h4>
+            <p class="text-muted">Try a different search, or <a asp-action="Index">clear it</a>.</p>
+        }
+        else
+        {
+            <h4 class="mt-3 text-muted">Nothing to book yet</h4>
+            <p class="text-muted">Create a session first, then book members onto it.</p>
+        }
+    </div>
+}
+else
+{
 <h5 class="text-primary-color text-uppercase fw-bolder mb-3">Ongoing now</h5>
 @if (!Model.OngoingSessions.Any())
 {
@@ -75,4 +110,5 @@ else
             </div>
         }
     </div>
+}
 }

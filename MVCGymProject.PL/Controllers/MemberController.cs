@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.BLL.ViewModels;
+using MVCGymProject.BLL.Common;
+using MVCGymProject.DAL.Models.Enums;
 
 namespace MVCGymProject.PL.Controllers;
 
@@ -15,10 +17,18 @@ public class MemberController : Controller
         _memberService = memberService;
     }
 
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(string? search, Gender? gender, bool? hasActiveMembership,
+        int page = 1, CancellationToken ct = default)
     {
-        var members = await _memberService.GetAllAsync(ct);
-        return View(members);
+        var members = await _memberService.GetPagedAsync(search, gender, hasActiveMembership, page, PagingDefaults.PageSize, ct);
+
+        return View(new MemberListViewModel
+        {
+            Search = search,
+            Gender = gender,
+            HasActiveMembership = hasActiveMembership,
+            Members = members
+        });
     }
 
     [HttpGet]

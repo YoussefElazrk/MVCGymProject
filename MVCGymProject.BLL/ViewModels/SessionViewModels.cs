@@ -1,5 +1,6 @@
-﻿using MVCGymProject.BLL.Common;
+using MVCGymProject.BLL.Common;
 using System.ComponentModel.DataAnnotations;
+using MVCGymProject.BLL.DTOs;
 
 namespace MVCGymProject.BLL.ViewModels;
 
@@ -44,4 +45,16 @@ public class SessionCreateViewModel : IValidatableObject
 public class SessionEditViewModel : SessionCreateViewModel
 {
     public int Id { get; set; }
+}
+
+/// <summary>What the sessions page needs: the filters, the categories to filter by, and the page of sessions.</summary>
+public class SessionListViewModel
+{
+    public string? Search { get; set; }
+    public int? CategoryId { get; set; }
+    public string? Status { get; set; }
+    public IReadOnlyList<CategoryDto> Categories { get; set; } = [];
+    public PagedResult<SessionDto> Sessions { get; set; } = new();
+
+    public bool HasFilters => !string.IsNullOrWhiteSpace(Search) || CategoryId.HasValue || !string.IsNullOrWhiteSpace(Status);
 }

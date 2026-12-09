@@ -1,6 +1,7 @@
 using MVCGymProject.BLL.Common;
 using MVCGymProject.DAL.Models.Enums;
 using System.ComponentModel.DataAnnotations;
+using MVCGymProject.BLL.DTOs;
 
 namespace MVCGymProject.BLL.ViewModels;
 
@@ -137,4 +138,15 @@ public class MemberEditViewModel : IValidatableObject
             }
         }
     }
+}
+
+/// <summary>What the members page needs: the filters, and the page of members.</summary>
+public class MemberListViewModel
+{
+    public string? Search { get; set; }
+    public Gender? Gender { get; set; }
+    public bool? HasActiveMembership { get; set; }
+    public PagedResult<MemberDto> Members { get; set; } = new();
+
+    public bool HasFilters => !string.IsNullOrWhiteSpace(Search) || Gender.HasValue || HasActiveMembership.HasValue;
 }

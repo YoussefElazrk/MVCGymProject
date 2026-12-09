@@ -1,10 +1,12 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MVCGymProject.BLL.Common;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.BLL.ViewModels;
 using MVCGymProject.DAL.Models;
 using MVCGymProject.DAL.Repositories.Interfaces;
+
+using MVCGymProject.DAL.Models.Enums;
 
 namespace MVCGymProject.BLL.Services.Classes;
 
@@ -23,10 +25,28 @@ public class TrainerService : ITrainerService
     private IGenericRepository<Session> Sessions => _unitOfWork.Repository<Session>();
     private IGenericRepository<Booking> Bookings => _unitOfWork.Repository<Booking>();
 
-    public async Task<IEnumerable<TrainerDto>> GetAllAsync(CancellationToken ct = default)
+    public async Task<PagedResult<TrainerDto>> GetPagedAsync(string? search = null, Specialty? specialty = null,
+        int page = 1, int pageSize = PagingDefaults.PageSize, CancellationToken ct = default)
     {
         var trainers = await Trainers.GetAllAsync(false, ct, t => t.Sessions);
-        return _mapper.Map<List<TrainerDto>>(trainers).OrderBy(t => t.Name).ToList();
+        var dtos = _mapper.Map<List<TrainerDto>>(trainers).AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            dtos = dtos.Where(t =>
+                t.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                t.Email.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                t.PhoneNumber.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                t.Address.City.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (specialty.HasValue)
+        {
+            dtos = dtos.Where(t => t.Specialty == specialty.Value);
+        }
+
+        return PagedResult<TrainerDto>.Create(dtos.OrderBy(t => t.Name), page, pageSize);
     }
 
     public async Task<TrainerDetailsDto?> GetDetailsAsync(int id, CancellationToken ct = default)
