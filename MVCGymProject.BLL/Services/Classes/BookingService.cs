@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MVCGymProject.BLL.Common;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
@@ -24,14 +24,24 @@ public class BookingService : IBookingService
     private IGenericRepository<Member> Members => _unitOfWork.Repository<Member>();
     private IGenericRepository<Membership> Memberships => _unitOfWork.Repository<Membership>();
 
-    public async Task<BookingIndexDto> GetIndexAsync(CancellationToken ct = default)
+    public async Task<BookingIndexDto> GetIndexAsync(string? search = null, CancellationToken ct = default)
     {
         var sessions = await Sessions.GetAllAsync(false, ct, s => s.Trainer, s => s.Category, s => s.Bookings);
         var dtos = _mapper.Map<List<SessionDto>>(sessions);
         var now = DateTime.UtcNow;
 
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            dtos = dtos
+                .Where(s => s.Description.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                            s.TrainerName.Contains(term, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
         return new BookingIndexDto
         {
+            Search = search,
             OngoingSessions = dtos
                 .Where(s => s.StartDate <= now && s.EndDate >= now)
                 .OrderBy(s => s.EndDate)

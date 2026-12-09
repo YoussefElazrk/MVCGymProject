@@ -1,0 +1,74 @@
+@model MVCGymProject.BLL.Common.IPagedResult
+@{
+    var hasPages = Model.TotalPages > 1;
+    var currentQuery = Context.Request.Query
+        .Where(kv => !string.Equals(kv.Key, "page", StringComparison.OrdinalIgnoreCase))
+        .SelectMany(kv => kv.Value.Select(v => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(v ?? string.Empty)}"))
+        .ToList();
+
+    string PageUrl(int pageNumber)
+    {
+        var parts = new List<string>(currentQuery) { $"page={pageNumber}" };
+        return $"{Context.Request.Path}?{string.Join("&", parts)}";
+    }
+
+    var firstShown = Math.Max(1, Model.Page - 2);
+    var lastShown = Math.Min(Model.TotalPages, Model.Page + 2);
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+    <p class="text-muted mb-0">
+        @if (Model.TotalCount == 0)
+        {
+            <span>Nothing to show</span>
+        }
+        else
+        {
+            <span>Showing @Model.FirstItemNumber to @Model.LastItemNumber of @Model.TotalCount</span>
+        }
+    </p>
+
+    @if (hasPages)
+    {
+        <nav aria-label="Pages">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+                    <a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="Previous">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+
+                @if (firstShown > 1)
+                {
+                    <li class="page-item"><a class="page-link" href="@PageUrl(1)">1</a></li>
+                    @if (firstShown > 2)
+                    {
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    }
+                }
+
+                @for (var number = firstShown; number <= lastShown; number++)
+                {
+                    <li class="page-item @(number == Model.Page ? "active" : "")">
+                        <a class="page-link" href="@PageUrl(number)">@number</a>
+                    </li>
+                }
+
+                @if (lastShown < Model.TotalPages)
+                {
+                    @if (lastShown < Model.TotalPages - 1)
+                    {
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    }
+                    <li class="page-item"><a class="page-link" href="@PageUrl(Model.TotalPages)">@Model.TotalPages</a></li>
+                }
+
+                <li class="page-item @(Model.HasNext ? "" : "disabled")">
+                    <a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="Next">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

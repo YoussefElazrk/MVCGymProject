@@ -1,6 +1,7 @@
-﻿using MVCGymProject.BLL.Common;
+using MVCGymProject.BLL.Common;
 using MVCGymProject.DAL.Models.Enums;
 using System.ComponentModel.DataAnnotations;
+using MVCGymProject.BLL.DTOs;
 
 namespace MVCGymProject.BLL.ViewModels;
 
@@ -62,4 +63,14 @@ public class TrainerCreateViewModel : IValidatableObject
 public class TrainerEditViewModel : TrainerCreateViewModel
 {
     public int Id { get; set; }
+}
+
+/// <summary>What the trainers page needs: the filters, and the page of trainers.</summary>
+public class TrainerListViewModel
+{
+    public string? Search { get; set; }
+    public Specialty? Specialty { get; set; }
+    public PagedResult<TrainerDto> Trainers { get; set; } = new();
+
+    public bool HasFilters => !string.IsNullOrWhiteSpace(Search) || Specialty.HasValue;
 }

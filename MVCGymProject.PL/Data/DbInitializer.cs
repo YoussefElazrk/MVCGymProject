@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MVCGymProject.DAL.Data;
+using MVCGymProject.DAL.Models;
 using MVCGymProject.DAL.Models.Identity;
 
 namespace MVCGymProject.PL.Data;
@@ -30,6 +31,44 @@ public static class DbInitializer
             {
                 await roleManager.CreateAsync(new IdentityRole<int>(roleName));
             }
+        }
+
+        // The document gives the plans page no create action (update, deactivate and
+        // view only), so a fresh database needs a starting set to be usable.
+        if (!await context.Plans.AnyAsync())
+        {
+            var now = DateTime.UtcNow;
+            context.Plans.AddRange(
+                new Plan
+                {
+                    Name = "Basic",
+                    Description = "Gym floor access during staffed hours.",
+                    DurationDays = 30,
+                    Price = 500m,
+                    IsActive = true,
+                    CreatedAt = now
+                },
+                new Plan
+                {
+                    Name = "Premium",
+                    Description = "Gym floor, all classes and one trainer session a week.",
+                    DurationDays = 90,
+                    Price = 1500m,
+                    IsActive = true,
+                    CreatedAt = now
+                },
+                new Plan
+                {
+                    Name = "Annual",
+                    Description = "A full year of access at the best rate.",
+                    DurationDays = 365,
+                    Price = 4000m,
+                    IsActive = true,
+                    CreatedAt = now
+                });
+
+            await context.SaveChangesAsync();
+            logger.LogInformation("Seeded the three starting plans.");
         }
 
         var email = configuration["SeedAdmin:Email"];

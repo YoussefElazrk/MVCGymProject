@@ -1,10 +1,12 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MVCGymProject.BLL.Common;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.BLL.ViewModels;
 using MVCGymProject.DAL.Models;
 using MVCGymProject.DAL.Repositories.Interfaces;
+
+using MVCGymProject.DAL.Models.Enums;
 
 namespace MVCGymProject.BLL.Services.Classes;
 
@@ -23,7 +25,9 @@ public class MemberService : IMemberService
     private IGenericRepository<Membership> Memberships => _unitOfWork.Repository<Membership>();
     private IGenericRepository<Booking> Bookings => _unitOfWork.Repository<Booking>();
 
-    public async Task<IEnumerable<MemberDto>> GetAllAsync(CancellationToken ct = default)
+    public async Task<PagedResult<MemberDto>> GetPagedAsync(string? search = null, Gender? gender = null,
+        bool? hasActiveMembership = null, int page = 1, int pageSize = PagingDefaults.PageSize,
+        CancellationToken ct = default)
     {
         var members = await Members.GetAllAsync(ct: ct);
         var activeMemberships = await Memberships.FindAsync(ms => ms.EndDate > DateTime.UtcNow, false, ct, ms => ms.Plan);
@@ -43,7 +47,29 @@ public class MemberService : IMemberService
             }
         }
 
-        return dtos.OrderBy(d => d.Name).ToList();
+        var query = dtos.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(m =>
+                m.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                m.Email.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                m.PhoneNumber.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                m.Address.City.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (gender.HasValue)
+        {
+            query = query.Where(m => m.Gender == gender.Value);
+        }
+
+        if (hasActiveMembership.HasValue)
+        {
+            query = query.Where(m => m.HasActiveMembership == hasActiveMembership.Value);
+        }
+
+        return PagedResult<MemberDto>.Create(query.OrderBy(m => m.Name), page, pageSize);
     }
 
     public async Task<MemberDetailsDto?> GetDetailsAsync(int id, CancellationToken ct = default)

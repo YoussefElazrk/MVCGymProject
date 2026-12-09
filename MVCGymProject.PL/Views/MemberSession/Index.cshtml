@@ -1,4 +1,4 @@
-﻿@model BookingIndexDto
+@model BookingIndexDto
 @{
     ViewData["Title"] = "Session bookings";
 }
@@ -13,66 +13,102 @@
     </a>
 </header>
 
-<h5 class="text-primary-color text-uppercase fw-bolder mb-3">Ongoing now</h5>
-@if (!Model.OngoingSessions.Any())
-{
-    <p class="text-muted">No session is running right now.</p>
-}
-else
-{
-    <div class="row g-4 mb-5">
-        @foreach (var session in Model.OngoingSessions)
-        {
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm border-0 session-card">
-                    <div class="card-header bg-success text-white py-3">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">@session.Description</h5>
-                            <span class="badge bg-light text-dark">Ongoing</span>
-                        </div>
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <p class="info-item mb-2"><i class="bi bi-person-badge text-primary-color me-2"></i>@session.TrainerName</p>
-                        <p class="info-item mb-2"><i class="bi bi-clock text-primary-color me-2"></i>Ends @session.EndDate.ToString("HH:mm")</p>
-                        <p class="info-item mb-3"><i class="bi bi-people text-primary-color me-2"></i>@session.BookedCount of @session.Capacity booked</p>
-                        <a asp-action="GetMembersForOngoingSessions" asp-route-id="@session.Id" class="btn btn-outline btn-sm mt-auto">
-                            <i class="bi bi-people me-1"></i>Members and attendance
-                        </a>
-                    </div>
-                </div>
+<form method="get" asp-action="Index" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-8">
+                <label asp-for="Search" class="form-label fw-bold">Search</label>
+                <input asp-for="Search" class="form-control" placeholder="Session description or trainer" />
             </div>
-        }
+            <div class="col-12 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn btn-fill btn-sm w-100">
+                    <i class="bi bi-search me-1"></i>Filter
+                </button>
+                <a asp-action="Index" class="btn btn-outline btn-sm w-100">Clear</a>
+            </div>
+        </div>
     </div>
-}
+</form>
 
-<h5 class="text-primary-color text-uppercase fw-bolder mb-3">Upcoming</h5>
-@if (!Model.UpcomingSessions.Any())
+@if (!Model.OngoingSessions.Any() && !Model.UpcomingSessions.Any())
 {
-    <p class="text-muted">No upcoming sessions.</p>
+    <div class="text-center py-5">
+        <i class="bi bi-calendar-x display-1 text-muted"></i>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <h4 class="mt-3 text-muted">No session matches this search</h4>
+            <p class="text-muted">Try a different search, or <a asp-action="Index">clear it</a>.</p>
+        }
+        else
+        {
+            <h4 class="mt-3 text-muted">Nothing to book yet</h4>
+            <p class="text-muted">Create a session first, then book members onto it.</p>
+        }
+    </div>
 }
 else
 {
-    <div class="row g-4">
-        @foreach (var session in Model.UpcomingSessions)
-        {
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm border-0 session-card">
-                    <div class="card-header bg-primary-color text-white py-3">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">@session.Description</h5>
-                            <span class="badge bg-light text-dark">@session.AvailableSeats left</span>
+    <h5 class="text-primary-color text-uppercase fw-bolder mb-3">Ongoing now</h5>
+    @if (!Model.OngoingSessions.Any())
+    {
+        <p class="text-muted">No session is running right now.</p>
+    }
+    else
+    {
+        <div class="row g-4 mb-5">
+            @foreach (var session in Model.OngoingSessions)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 session-card">
+                        <div class="card-header bg-success text-white py-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">@session.Description</h5>
+                                <span class="badge bg-light text-dark">Ongoing</span>
+                            </div>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <p class="info-item mb-2"><i class="bi bi-person-badge text-primary-color me-2"></i>@session.TrainerName</p>
+                            <p class="info-item mb-2"><i class="bi bi-clock text-primary-color me-2"></i>Ends @session.EndDate.ToString("HH:mm")</p>
+                            <p class="info-item mb-3"><i class="bi bi-people text-primary-color me-2"></i>@session.BookedCount of @session.Capacity booked</p>
+                            <a asp-action="GetMembersForOngoingSessions" asp-route-id="@session.Id" class="btn btn-outline btn-sm mt-auto">
+                                <i class="bi bi-people me-1"></i>Members and attendance
+                            </a>
                         </div>
                     </div>
-                    <div class="card-body d-flex flex-column">
-                        <p class="info-item mb-2"><i class="bi bi-person-badge text-primary-color me-2"></i>@session.TrainerName</p>
-                        <p class="info-item mb-2"><i class="bi bi-clock text-primary-color me-2"></i>@session.StartDate.ToString("dd MMM yyyy HH:mm")</p>
-                        <p class="info-item mb-3"><i class="bi bi-people text-primary-color me-2"></i>@session.BookedCount of @session.Capacity booked</p>
-                        <a asp-action="GetMembersForUpcomingSession" asp-route-id="@session.Id" class="btn btn-outline btn-sm mt-auto">
-                            <i class="bi bi-people me-1"></i>Members and cancellation
-                        </a>
+                </div>
+            }
+        </div>
+    }
+
+    <h5 class="text-primary-color text-uppercase fw-bolder mb-3">Upcoming</h5>
+    @if (!Model.UpcomingSessions.Any())
+    {
+        <p class="text-muted">No upcoming sessions.</p>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var session in Model.UpcomingSessions)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 session-card">
+                        <div class="card-header bg-primary-color text-white py-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">@session.Description</h5>
+                                <span class="badge bg-light text-dark">@session.AvailableSeats left</span>
+                            </div>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <p class="info-item mb-2"><i class="bi bi-person-badge text-primary-color me-2"></i>@session.TrainerName</p>
+                            <p class="info-item mb-2"><i class="bi bi-clock text-primary-color me-2"></i>@session.StartDate.ToString("dd MMM yyyy HH:mm")</p>
+                            <p class="info-item mb-3"><i class="bi bi-people text-primary-color me-2"></i>@session.BookedCount of @session.Capacity booked</p>
+                            <a asp-action="GetMembersForUpcomingSession" asp-route-id="@session.Id" class="btn btn-outline btn-sm mt-auto">
+                                <i class="bi bi-people me-1"></i>Members and cancellation
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
-        }
-    </div>
+            }
+        </div>
+    }
 }

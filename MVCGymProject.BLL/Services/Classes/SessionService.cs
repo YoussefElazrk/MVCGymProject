@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MVCGymProject.BLL.Common;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
@@ -24,12 +24,38 @@ public class SessionService : ISessionService
     private IGenericRepository<Category> Categories => _unitOfWork.Repository<Category>();
     private IGenericRepository<Booking> Bookings => _unitOfWork.Repository<Booking>();
 
-    public async Task<IEnumerable<SessionDto>> GetAllAsync(CancellationToken ct = default)
+    public async Task<PagedResult<SessionDto>> GetPagedAsync(string? search = null, int? categoryId = null,
+        string? status = null, int page = 1, int pageSize = PagingDefaults.PageSize,
+        CancellationToken ct = default)
     {
         var sessions = await Sessions.GetAllAsync(false, ct,
             s => s.Trainer, s => s.Category, s => s.Bookings);
 
-        return _mapper.Map<List<SessionDto>>(sessions).OrderBy(s => s.StartDate).ToList();
+        var dtos = _mapper.Map<List<SessionDto>>(sessions).AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            dtos = dtos.Where(s =>
+                s.Description.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                s.TrainerName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                s.CategoryName.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (categoryId is > 0)
+        {
+            dtos = dtos.Where(s => s.CategoryId == categoryId.Value);
+        }
+
+        dtos = status switch
+        {
+            "upcoming" => dtos.Where(s => s.IsFuture),
+            "ongoing" => dtos.Where(s => s.IsOngoing),
+            "finished" => dtos.Where(s => s.IsFinished),
+            _ => dtos
+        };
+
+        return PagedResult<SessionDto>.Create(dtos.OrderBy(s => s.StartDate), page, pageSize);
     }
 
     public async Task<SessionDetailsDto?> GetDetailsAsync(int id, CancellationToken ct = default)

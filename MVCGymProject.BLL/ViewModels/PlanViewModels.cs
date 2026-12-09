@@ -1,5 +1,6 @@
-﻿using MVCGymProject.BLL.Common;
+using MVCGymProject.BLL.Common;
 using System.ComponentModel.DataAnnotations;
+using MVCGymProject.BLL.DTOs;
 
 namespace MVCGymProject.BLL.ViewModels;
 
@@ -26,4 +27,14 @@ public class PlanEditViewModel
     [Range(0.01, 9999999.99, ErrorMessage = "Price must be greater than zero.")]
     [Display(Name = "Price (EGP)")]
     public decimal? Price { get; set; }
+}
+
+/// <summary>What the plans page needs: the filters, and the page of plans.</summary>
+public class PlanListViewModel
+{
+    public string? Search { get; set; }
+    public bool? IsActive { get; set; }
+    public PagedResult<PlanDto> Plans { get; set; } = new();
+
+    public bool HasFilters => !string.IsNullOrWhiteSpace(Search) || IsActive.HasValue;
 }

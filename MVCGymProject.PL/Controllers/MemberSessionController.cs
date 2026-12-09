@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MVCGymProject.BLL.DTOs;
@@ -21,9 +21,9 @@ public class MemberSessionController : Controller
         _bookingService = bookingService;
     }
 
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(string? search, CancellationToken ct = default)
     {
-        var model = await _bookingService.GetIndexAsync(ct);
+        var model = await _bookingService.GetIndexAsync(search, ct);
         return View(model);
     }
 

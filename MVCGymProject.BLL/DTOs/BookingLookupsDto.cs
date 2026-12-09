@@ -1,7 +1,8 @@
-﻿namespace MVCGymProject.BLL.DTOs;
+namespace MVCGymProject.BLL.DTOs;
 
 public class BookingIndexDto
 {
+    public string? Search { get; set; }
     public IEnumerable<SessionDto> OngoingSessions { get; set; } = [];
     public IEnumerable<SessionDto> UpcomingSessions { get; set; } = [];
 }

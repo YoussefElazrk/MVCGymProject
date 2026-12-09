@@ -1,4 +1,4 @@
-﻿@model IEnumerable<MemberDto>
+@model MemberListViewModel
 @{
     ViewData["Title"] = "Members";
 }
@@ -13,12 +13,51 @@
     </a>
 </header>
 
-@if (!Model.Any())
+<form method="get" asp-action="Index" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-4">
+                <label asp-for="Search" class="form-label fw-bold">Search</label>
+                <input asp-for="Search" class="form-control" placeholder="Name, email, phone or city" />
+            </div>
+            <div class="col-6 col-lg-3">
+                <label asp-for="Gender" class="form-label fw-bold">Gender</label>
+                <select asp-for="Gender" asp-items="Html.GetEnumSelectList<Gender>()" class="form-select">
+                    <option value="">Any</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label asp-for="HasActiveMembership" class="form-label fw-bold">Membership</label>
+                <select asp-for="HasActiveMembership" class="form-select">
+                    <option value="">Any</option>
+                    <option value="true">Has an active plan</option>
+                    <option value="false">No active plan</option>
+                </select>
+            </div>
+            <div class="col-12 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-fill btn-sm w-100">
+                    <i class="bi bi-search me-1"></i>Filter
+                </button>
+                <a asp-action="Index" class="btn btn-outline btn-sm w-100">Clear</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (Model.Members.TotalCount == 0)
 {
     <div class="text-center py-5">
         <i class="bi bi-people display-1 text-muted"></i>
-        <h4 class="mt-3 text-muted">No members yet</h4>
-        <p class="text-muted">Register the first member to get started.</p>
+        @if (Model.HasFilters)
+        {
+            <h4 class="mt-3 text-muted">No member matches these filters</h4>
+            <p class="text-muted">Try a different search, or <a asp-action="Index">clear the filters</a>.</p>
+        }
+        else
+        {
+            <h4 class="mt-3 text-muted">No members yet</h4>
+            <p class="text-muted">Register the first member to get started.</p>
+        }
     </div>
 }
 else
@@ -37,7 +76,7 @@ else
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var member in Model)
+                    @foreach (var member in Model.Members.Items)
                     {
                         <tr>
                             <td class="ps-4">
@@ -79,6 +118,9 @@ else
                                     <a asp-action="MemberDetails" asp-route-id="@member.Id" class="btn btn-outline btn-sm" title="Details">
                                         <i class="bi bi-eye"></i>
                                     </a>
+                                    <a asp-action="HealthRecordDetails" asp-route-id="@member.Id" class="btn btn-outline btn-sm" title="Health record">
+                                        <i class="bi bi-heart-pulse"></i>
+                                    </a>
                                     <a asp-action="MemberEdit" asp-route-id="@member.Id" class="btn btn-outline btn-sm" title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </a>
@@ -93,7 +135,8 @@ else
             </table>
         </div>
     </div>
-    <p class="text-muted mt-3 mb-0">@Model.Count() member(s)</p>
+
+    <partial name="_Pager" model="Model.Members" />
 }
 
 @section Scripts {
