@@ -1,10 +1,13 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MVCGymProject.DAL.Models;
+using MVCGymProject.DAL.Models.Identity;
 using System.Reflection;
 
 namespace MVCGymProject.DAL.Data;
 
-public class GymDbContext : DbContext
+public class GymDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>
 {
 
     public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
@@ -21,6 +24,7 @@ public class GymDbContext : DbContext
     public DbSet<Booking> Bookings => Set<Booking>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
     }
 
