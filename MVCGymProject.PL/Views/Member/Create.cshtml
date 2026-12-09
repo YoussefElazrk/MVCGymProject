@@ -1,4 +1,4 @@
-﻿@model MemberCreateViewModel
+@model MemberCreateViewModel
 @{
     ViewData["Title"] = "New Member";
 }
@@ -10,7 +10,7 @@
                 <h4 class="mb-0"><i class="bi bi-person-plus me-2"></i>Register a new member</h4>
             </div>
             <div class="card-body p-4">
-                <form asp-action="CreateMember" method="post">
+                <form asp-action="CreateMember" method="post" enctype="multipart/form-data">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                     <h6 class="text-primary-color text-uppercase fw-bolder mb-3">Personal information</h6>
@@ -55,10 +55,16 @@
                             <input asp-for="City" class="form-control" />
                             <span asp-validation-for="City" class="text-danger small"></span>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-6">
                             <label asp-for="PhotoUrl" class="form-label fw-bold"></label>
                             <input asp-for="PhotoUrl" class="form-control" placeholder="https://... (optional)" />
                             <span asp-validation-for="PhotoUrl" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="Photo" class="form-label fw-bold">Or upload a photo</label>
+                            <input type="file" id="Photo" name="Photo" class="form-control" accept=".jpg,.jpeg,.png,.webp,.gif" />
+                            <div class="form-text">Up to 2 MB. JPG, PNG, WEBP or GIF. Uploading replaces the URL above.</div>
+                            <span class="text-danger small">@Html.ValidationMessage("Photo")</span>
                         </div>
                     </div>
 

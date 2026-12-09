@@ -4,6 +4,7 @@ using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.BLL.ViewModels;
 using MVCGymProject.BLL.Common;
 using MVCGymProject.DAL.Models.Enums;
+using MVCGymProject.PL.Data;
 
 namespace MVCGymProject.PL.Controllers;
 
@@ -11,10 +12,12 @@ namespace MVCGymProject.PL.Controllers;
 public class MemberController : Controller
 {
     private readonly IMemberService _memberService;
+    private readonly IWebHostEnvironment _environment;
 
-    public MemberController(IMemberService memberService)
+    public MemberController(IMemberService memberService, IWebHostEnvironment environment)
     {
         _memberService = memberService;
+        _environment = environment;
     }
 
     public async Task<IActionResult> Index(string? search, Gender? gender, bool? hasActiveMembership,
@@ -44,6 +47,18 @@ public class MemberController : Controller
         if (!ModelState.IsValid)
         {
             return View("Create", model);
+        }
+
+        var (photoUrl, photoError) = await MemberPhotoStorage.SaveAsync(Request.Form.Files.GetFile("Photo"), _environment);
+        if (photoError is not null)
+        {
+            ModelState.AddModelError("Photo", photoError);
+            return View("Create", model);
+        }
+
+        if (photoUrl is not null)
+        {
+            model.PhotoUrl = photoUrl;
         }
 
         var result = await _memberService.CreateAsync(model, ct);
@@ -101,6 +116,18 @@ public class MemberController : Controller
         if (!ModelState.IsValid)
         {
             return View(model);
+        }
+
+        var (photoUrl, photoError) = await MemberPhotoStorage.SaveAsync(Request.Form.Files.GetFile("Photo"), _environment);
+        if (photoError is not null)
+        {
+            ModelState.AddModelError("Photo", photoError);
+            return View(model);
+        }
+
+        if (photoUrl is not null)
+        {
+            model.PhotoUrl = photoUrl;
         }
 
         var result = await _memberService.UpdateAsync(model, ct);
