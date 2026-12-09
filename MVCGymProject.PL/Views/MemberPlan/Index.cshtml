@@ -1,0 +1,79 @@
+﻿@model IEnumerable<MembershipDto>
+@{
+    ViewData["Title"] = "Memberships";
+}
+
+<header class="d-flex justify-content-between align-items-center mt-5 mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="text-primary-color mb-0">Memberships</h2>
+        <p class="text-muted mb-0">Which plan each member is on</p>
+    </div>
+    <a asp-action="Create" class="btn btn-fill btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Assign a plan
+    </a>
+</header>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-card-checklist display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">No memberships yet</h4>
+        <p class="text-muted">Assign a plan to a member to get started.</p>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="bg-primary-color text-white">
+                    <tr>
+                        <th class="ps-4">Member</th>
+                        <th>Plan</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var membership in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-bold">@membership.MemberName</td>
+                            <td>@membership.PlanName <small class="text-muted">(@membership.PlanDurationDays days)</small></td>
+                            <td>@membership.StartDate.ToString("dd MMM yyyy")</td>
+                            <td>@membership.EndDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                @if (membership.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Expired</span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                @if (membership.IsActive)
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@membership.Id" method="post"
+                                          onsubmit="return confirm('Cancel this membership?');">
+                                        <button type="submit" class="btn btn-outline btn-sm text-danger">
+                                            <i class="bi bi-x-circle me-1"></i>Cancel
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">No actions</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="text-muted mt-3 mb-0">@Model.Count() membership(s)</p>
+}

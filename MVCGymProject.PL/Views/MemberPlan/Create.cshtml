@@ -1,0 +1,51 @@
+﻿@model MembershipCreateViewModel
+@{
+    ViewData["Title"] = "Assign a plan";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary-color text-white py-3">
+                <h4 class="mb-0"><i class="bi bi-card-checklist me-2"></i>Assign a plan to a member</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-secondary">
+                    The end date is calculated from the plan duration. A member cannot hold two active memberships,
+                    and only active plans can be assigned.
+                </div>
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="MemberId" class="form-label fw-bold"></label>
+                            <select asp-for="MemberId" asp-items="ViewBag.Members" class="form-select">
+                                <option value="">Choose a member</option>
+                            </select>
+                            <span asp-validation-for="MemberId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PlanId" class="form-label fw-bold"></label>
+                            <select asp-for="PlanId" asp-items="ViewBag.Plans" class="form-select">
+                                <option value="">Choose a plan</option>
+                            </select>
+                            <span asp-validation-for="PlanId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-fill">
+                            <i class="bi bi-check-lg me-1"></i>Assign plan
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
