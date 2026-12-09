@@ -41,22 +41,22 @@
               <a class="nav-link @ActiveClass("Home") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="Home" asp-action="Index">Home</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5"  href="#">Members</a>
+              <a class="nav-link @ActiveClass("Member") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="Member" asp-action="Index">Members</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5"  href="#">Trainers</a>
+              <a class="nav-link @ActiveClass("Trainer") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="Trainer" asp-action="Index">Trainers</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5"  href="#">Sessions</a>
+              <a class="nav-link @ActiveClass("Session") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="Session" asp-action="Index">Sessions</a>
             </li>
             <li class="nav-item">
               <a class="nav-link @ActiveClass("Plan") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="Plan" asp-action="Index">Plans</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5"  href="#">Memberships</a>
+              <a class="nav-link @ActiveClass("MemberPlan") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="MemberPlan" asp-action="Index">Memberships</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link  px-3 py-2 mx-2 fw-bolder fs-5"  href="#">Sessions Schedule</a>
+              <a class="nav-link @ActiveClass("MemberSession") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="MemberSession" asp-action="Index">Sessions Schedule</a>
             </li>
             <li class="nav-item">
               <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
@@ -74,6 +74,20 @@
   </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @if (TempData["Success"] is string successMessage)
+            {
+                <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>@successMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string errorMessage)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>@errorMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>

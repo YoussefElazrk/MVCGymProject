@@ -1,0 +1,101 @@
+﻿@model IEnumerable<MemberDto>
+@{
+    ViewData["Title"] = "Members";
+}
+
+<header class="d-flex justify-content-between align-items-center mt-5 mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="text-primary-color mb-0">Members</h2>
+        <p class="text-muted mb-0">Everyone registered in the gym</p>
+    </div>
+    <a asp-action="Create" class="btn btn-fill btn-sm">
+        <i class="bi bi-person-plus me-1"></i>New member
+    </a>
+</header>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-people display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">No members yet</h4>
+        <p class="text-muted">Register the first member to get started.</p>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="bg-primary-color text-white">
+                    <tr>
+                        <th class="ps-4">Member</th>
+                        <th>Contact</th>
+                        <th>City</th>
+                        <th>Joined</th>
+                        <th>Membership</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrWhiteSpace(member.PhotoUrl))
+                                    {
+                                        <img src="@member.PhotoUrl" alt="@member.Name" class="rounded-circle" style="width:42px;height:42px;object-fit:cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="icon-box" style="width:42px;height:42px;">
+                                            <i class="bi bi-person text-primary-color"></i>
+                                        </div>
+                                    }
+                                    <div>
+                                        <div class="fw-bold">@member.Name</div>
+                                        <small class="text-muted">@member.Gender, @member.Age yrs</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>@member.Email</div>
+                                <small class="text-muted">@member.PhoneNumber</small>
+                            </td>
+                            <td>@member.Address.City</td>
+                            <td>@member.JoinDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                @if (member.HasActiveMembership)
+                                {
+                                    <span class="badge bg-success">@member.CurrentPlanName</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">No active plan</span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a asp-action="MemberDetails" asp-route-id="@member.Id" class="btn btn-outline btn-sm" title="Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="MemberEdit" asp-route-id="@member.Id" class="btn btn-outline btn-sm" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@member.Id" class="btn btn-outline btn-sm text-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="text-muted mt-3 mb-0">@Model.Count() member(s)</p>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

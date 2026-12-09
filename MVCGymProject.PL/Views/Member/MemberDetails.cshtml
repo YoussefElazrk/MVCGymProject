@@ -1,0 +1,189 @@
+﻿@model MemberDetailsDto
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="d-flex justify-content-between align-items-center mt-5 mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="text-primary-color mb-0">@Model.Name</h2>
+        <p class="text-muted mb-0">Member since @Model.JoinDate.ToString("dd MMM yyyy")</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="MemberEdit" asp-route-id="@Model.Id" class="btn btn-fill btn-sm">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline btn-sm">
+            <i class="bi bi-trash me-1"></i>Delete
+        </a>
+        <a asp-action="Index" class="btn btn-outline btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-primary-color text-white py-3">
+                <h5 class="mb-0"><i class="bi bi-person me-2"></i>Profile</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
+                    {
+                        <img src="@Model.PhotoUrl" alt="@Model.Name" class="rounded-circle" style="width:96px;height:96px;object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="icon-box mx-auto" style="width:96px;height:96px;">
+                            <i class="bi bi-person display-5 text-primary-color"></i>
+                        </div>
+                    }
+                </div>
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between border-bottom py-2">
+                        <span class="text-muted">Email</span><span class="fw-bold">@Model.Email</span>
+                    </li>
+                    <li class="d-flex justify-content-between border-bottom py-2">
+                        <span class="text-muted">Phone</span><span class="fw-bold">@Model.PhoneNumber</span>
+                    </li>
+                    <li class="d-flex justify-content-between border-bottom py-2">
+                        <span class="text-muted">Birth date</span><span class="fw-bold">@Model.DateOfBirth.ToString("dd MMM yyyy")</span>
+                    </li>
+                    <li class="d-flex justify-content-between border-bottom py-2">
+                        <span class="text-muted">Gender</span><span class="fw-bold">@Model.Gender</span>
+                    </li>
+                    <li class="d-flex justify-content-between py-2">
+                        <span class="text-muted">Address</span><span class="fw-bold">@Model.Address.FullAddress</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 text-primary-color"><i class="bi bi-heart-pulse me-2"></i>Health record</h5>
+                <a asp-action="HealthRecordDetails" asp-route-id="@Model.Id" class="btn btn-outline btn-sm">Open</a>
+            </div>
+            <div class="card-body">
+                @if (Model.HealthRecord is null)
+                {
+                    <p class="text-muted mb-0">No health record on file.</p>
+                }
+                else
+                {
+                    <div class="row text-center g-3">
+                        <div class="col-4">
+                            <div class="detail-box border rounded py-3">
+                                <div class="fw-bolder fs-5">@Model.HealthRecord.Height</div>
+                                <small class="text-muted">Height (cm)</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="detail-box border rounded py-3">
+                                <div class="fw-bolder fs-5">@Model.HealthRecord.Weight</div>
+                                <small class="text-muted">Weight (kg)</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="detail-box border rounded py-3">
+                                <div class="fw-bolder fs-5">@Model.HealthRecord.BloodType</div>
+                                <small class="text-muted">Blood type</small>
+                            </div>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.HealthRecord.Note))
+                    {
+                        <p class="mt-3 mb-0"><strong>Notes:</strong> @Model.HealthRecord.Note</p>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary-color"><i class="bi bi-award me-2"></i>Membership</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.ActiveMembership is null)
+                {
+                    <p class="text-muted mb-0">No active membership. Assign a plan from Memberships.</p>
+                }
+                else
+                {
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <div class="fw-bolder fs-5">@Model.ActiveMembership.PlanName</div>
+                            <small class="text-muted">
+                                @Model.ActiveMembership.StartDate.ToString("dd MMM yyyy") to
+                                @Model.ActiveMembership.EndDate.ToString("dd MMM yyyy")
+                            </small>
+                        </div>
+                        <span class="badge bg-success">@Model.ActiveMembership.Status</span>
+                    </div>
+                }
+                @if (Model.Memberships.Count > 1)
+                {
+                    <hr />
+                    <h6 class="text-muted text-uppercase small fw-bolder">History</h6>
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var past in Model.Memberships.Where(m => !m.IsActive))
+                        {
+                            <li class="d-flex justify-content-between border-bottom py-1 small">
+                                <span>@past.PlanName</span>
+                                <span class="text-muted">@past.StartDate.ToString("dd MMM yyyy") - @past.EndDate.ToString("dd MMM yyyy")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-primary-color"><i class="bi bi-calendar-check me-2"></i>Session bookings</h5>
+            </div>
+            <div class="card-body">
+                @if (!Model.Bookings.Any())
+                {
+                    <p class="text-muted mb-0">This member has not booked any session yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Session</th>
+                                    <th>Date</th>
+                                    <th>Attended</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var booking in Model.Bookings)
+                                {
+                                    <tr>
+                                        <td>@booking.SessionDescription</td>
+                                        <td>@booking.StartDate.ToString("dd MMM yyyy HH:mm")</td>
+                                        <td>
+                                            @if (booking.IsAttended)
+                                            {
+                                                <span class="badge bg-success">Yes</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">No</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
