@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MVCGymProject.BLL;
 using MVCGymProject.DAL.Data;
@@ -36,6 +36,13 @@ public class Program
             })
             .AddEntityFrameworkStores<GymDbContext>()
             .AddDefaultTokenProviders();
+
+        // The management pages need the Admin role. A signed-in member who opens one
+        // of them lands on AccessDenied instead of being asked to sign in again.
+        builder.Services.AddAuthorization(options =>
+        {
+            options.AddPolicy(AppRoles.AdminOnly, policy => policy.RequireRole(AppRoles.Admin));
+        });
 
         builder.Services.ConfigureApplicationCookie(options =>
         {

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.BLL.ViewModels;
@@ -8,7 +8,7 @@ using MVCGymProject.PL.Data;
 
 namespace MVCGymProject.PL.Controllers;
 
-[Authorize]
+[Authorize(Policy = AppRoles.AdminOnly)]
 public class MemberController : Controller
 {
     private readonly IMemberService _memberService;
