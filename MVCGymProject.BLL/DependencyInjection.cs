@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IPlanService, PlanService>();
         services.AddScoped<IMembershipService, MembershipService>();
         services.AddScoped<IBookingService, BookingService>();
+        services.AddScoped<IDashboardService, DashboardService>();
 
         return services;
     }

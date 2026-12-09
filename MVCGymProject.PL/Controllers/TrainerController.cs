@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.BLL.ViewModels;
 
 namespace MVCGymProject.PL.Controllers;
 
+[Authorize]
 public class TrainerController : Controller
 {
     private readonly ITrainerService _trainerService;

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
@@ -10,6 +11,7 @@ namespace MVCGymProject.PL.Controllers;
 /// Booking management: booking a member into a session, cancelling a booking
 /// and marking attendance.
 /// </summary>
+[Authorize]
 public class MemberSessionController : Controller
 {
     private readonly IBookingService _bookingService;

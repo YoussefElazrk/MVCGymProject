@@ -1,4 +1,5 @@
-﻿@{
+﻿@model DashboardDto
+@{
 ViewData["Title"] = "Home";
 
 }
@@ -25,19 +26,19 @@ ViewData["Title"] = "Home";
             <div class="row g-0">
               <div class="col-4">
                 <div class="stat">
-                  <span class="fw-bolder fs-5 d-block mb-1">100</span>
+                  <span class="fw-bolder fs-5 d-block mb-1">@Model.TotalMembers</span>
                   <h3 class="fs-5 fw-normal">Total Members</h3>
                 </div>
               </div>
               <div class="col-4">
                 <div class="stat">
-                  <span class="fw-bolder fs-5 d-block mb-1">85</span>
+                  <span class="fw-bolder fs-5 d-block mb-1">@Model.ActiveMembers</span>
                   <h3 class="fs-5 fw-normal">Active Members</h3>
                 </div>
               </div>
               <div class="col-4">
                 <div class="stat">
-                  <span class="fw-bolder fs-5 d-block mb-1">20</span>
+                  <span class="fw-bolder fs-5 d-block mb-1">@Model.TotalTrainers</span>
                   <h3 class="fs-5 fw-normal">Trainers</h3>
                 </div>
               </div>
@@ -45,19 +46,19 @@ ViewData["Title"] = "Home";
             <div class="row g-0">
               <div class="col-4">
                 <div class="stat">
-                  <span class="fw-bolder fs-5 d-block mb-1">3</span>
+                  <span class="fw-bolder fs-5 d-block mb-1">@Model.UpcomingSessions</span>
                   <h3 class="fs-5 fw-normal">Upcoming Sessions</h3>
                 </div>
               </div>
               <div class="col-4">
                 <div class="stat">
-                  <span class="fw-bolder fs-5 d-block mb-1">5</span>
+                  <span class="fw-bolder fs-5 d-block mb-1">@Model.OngoingSessions</span>
                   <h3 class="fs-5 fw-normal">Ongoing Sessions</h3>
                 </div>
               </div>
               <div class="col-4">
                 <div class="stat">
-                  <span class="fw-bolder fs-5 d-block mb-1">20</span>
+                  <span class="fw-bolder fs-5 d-block mb-1">@Model.FinishedSessions</span>
                   <h3 class="fs-5 fw-normal">Completed Sessions</h3>
                 </div>
               </div>
