@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MVCGymProject.BLL.Services.Interfaces;
+using MVCGymProject.PL.Data;
 
 namespace MVCGymProject.PL.Controllers;
 
-[Authorize]
+[Authorize(Policy = AppRoles.AdminOnly)]
 public class DashboardController : Controller
 {
     private readonly IDashboardService _dashboardService;

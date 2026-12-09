@@ -1,8 +1,9 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MVCGymProject.BLL.DTOs;
 using MVCGymProject.BLL.Services.Interfaces;
+using MVCGymProject.PL.Data;
 using MVCGymProject.BLL.ViewModels;
 using MVCGymProject.BLL.Common;
 
@@ -11,7 +12,7 @@ namespace MVCGymProject.PL.Controllers;
 /// <summary>
 /// Membership management: assigning a plan to a member and cancelling it.
 /// </summary>
-[Authorize]
+[Authorize(Policy = AppRoles.AdminOnly)]
 public class MemberPlanController : Controller
 {
     private readonly IMembershipService _membershipService;
