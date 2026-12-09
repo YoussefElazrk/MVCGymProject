@@ -7,7 +7,7 @@ of the gym on one page: how many members and trainers there are, which sessions
 are running, and which plans people are on. It was built as the final project of
 an ASP.NET Core MVC course, following the course document. Every page except
 the home page, the login form and the access denied page requires a signed-in
-user.
+user, and the management pages require the Admin role.
 
 ## Features
 
@@ -50,10 +50,72 @@ Member, trainer, session, plan and booking counts, active memberships and their
 total value, the newest members, the next sessions and how many members each
 plan has. The same summary appears on the landing page.
 
-### Authentication
+### Authentication and roles
 ASP.NET Core Identity with integer keys and an application user that carries a
-first and last name. Login, logout and an access denied page, roles (Admin and
-Staff) and a first administrator seeded from configuration.
+first and last name. Login, logout, change password and an access denied page.
+
+Two roles:
+
+- **Admin** runs the gym: members, trainers, sessions, plans, memberships,
+  bookings and the dashboard. Those controllers carry
+  `[Authorize(Policy = AppRoles.AdminOnly)]`, a policy that requires the Admin
+  role, so a signed-in member who opens one of those pages lands on the access
+  denied page rather than being asked to sign in again.
+- **Member** signs in, sees their own account and changes their password.
+
+The navigation follows the same rule: a member sees Home and My account, an
+administrator also sees the management pages.
+
+The **Accounts** page (`/Account/Users`, administrators only) lists the logins
+with their roles, creates an account with a role, and deletes one. The last
+administrator cannot be deleted, and neither can the account you are signed in
+with.
+
+## Screenshots
+
+The dashboard, the state of the gym on one page.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+Members, with search, the gender and membership filters, and pagination.
+
+![Members](docs/screenshots/members.png)
+
+A member's profile: contact details, health record, memberships and bookings.
+
+![Member details](docs/screenshots/member-details.png)
+
+Sessions, split into upcoming, ongoing and finished, with the seats booked.
+
+![Sessions](docs/screenshots/sessions.png)
+
+Plans, with the active flag that is used instead of deleting.
+
+![Plans](docs/screenshots/plans.png)
+
+Memberships, with the status computed from the end date.
+
+![Memberships](docs/screenshots/memberships.png)
+
+Bookings: the sessions running now and the ones coming up.
+
+![Bookings](docs/screenshots/bookings.png)
+
+Trainers, with the number of sessions each one runs.
+
+![Trainers](docs/screenshots/trainers.png)
+
+Accounts, where an administrator gives a new login its role.
+
+![Accounts](docs/screenshots/accounts.png)
+
+My account, the page a member lands on.
+
+![My account](docs/screenshots/profile.png)
+
+The sign-in page.
+
+![Sign in](docs/screenshots/login.png)
 
 ## Architecture
 
@@ -88,6 +150,7 @@ change without rewriting controllers.
 - View models for forms and DTOs for display, so entities never reach a view
 - A `Result` type for business outcomes, with the messages shown to the user
 - Bootstrap 5, Bootstrap Icons and a small custom stylesheet
+- xUnit for the tests, with a fake unit of work instead of a database
 
 ## Running it locally
 
@@ -127,15 +190,59 @@ the administrator account.
   500), Premium (90 days, 1500) and Annual (365 days, 4000). The plans page has
   no create action, following the course document, so these give a new database
   something to assign.
-- **Roles**: Admin and Staff.
-- **Administrator**: taken from `SeedAdmin:Email` and `SeedAdmin:Password`. In
-  development these are `admin@gym.local` and `Gym@12345`, set in
-  `appsettings.Development.json`.
+- **Roles**: Admin and Member.
+- **Administrator**: `admin@gym.local`, or the address in `SeedAdmin:Email`.
+- **Demo member**: `member@gym.local`, or the address in `SeedMember:Email`. It
+  exists so the Member role can be seen without creating an account first.
 
-The seeded administrator is a development convenience only. Change the password
-before anyone else uses the site, and remove the `SeedAdmin` block before the
-project is public. If the block is missing no administrator is created; if the
+The two accounts are created only when they are missing. Their password comes
+from `SeedAdmin:Password` and `SeedMember:Password`. When a password is not
+configured, the first run generates one, writes it once to the log and creates
+the account with it:
+
+```
+warn: MVCGymProject.PL.Data.DbInitializer[0]
+      Created the Admin account admin@gym.local with the generated password ...
+```
+
+Sign in with it and change it from **My account**, or choose the passwords
+yourself before the first run with user secrets, which stay out of the
+repository:
+
+```bash
+cd MVCGymProject.PL
+dotnet user-secrets init
+dotnet user-secrets set "SeedAdmin:Password" "your-admin-password"
+dotnet user-secrets set "SeedMember:Password" "your-member-password"
+```
+
+An existing account keeps its password: setting a different value later does not
+overwrite it, it only applies to an account that does not exist yet. If the
 database is unreachable the application logs a warning and still starts.
+
+## Tests
+
+`MVCGymProject.Tests` is an xUnit project that references `MVCGymProject.BLL`
+only. There is no database and no web server in it, so the suite runs in well
+under a second:
+
+```bash
+dotnet test
+```
+
+`ExampleTests.cs` holds two examples of the pattern:
+
+- a plain unit test over `PagedResult`, the piece every list page uses to cut a
+  filtered list into pages;
+- a service rule tested without a database. The services take an `IUnitOfWork`,
+  so the test passes `FakeUnitOfWork` from `Infrastructure/`, seeds the rows the
+  rule needs, calls the service, and asserts on the returned `Result` and on
+  what is left in the fake tables. `TestData` builds the entities and the real
+  AutoMapper profile.
+
+Only those two examples are written so far. The business rules under
+[Business rules the system enforces](#business-rules-the-system-enforces) are
+the material to write the rest from: one test per rule, named after the rule.
 
 ## Folder structure
 
@@ -163,11 +270,17 @@ MVCGymProject.PL/
   Controllers/       Home, Account, Dashboard, Member, Trainer, Session, Plan,
                      MemberPlan, MemberSession
   Views/             one folder per controller, shared layout and partials
-  Data/              DbInitializer (migrations, roles, seed data), MemberPhotoStorage
+  Data/              DbInitializer (migrations, roles, seed data), AppRoles, MemberPhotoStorage
   Models/            the error view model
   wwwroot/           Bootstrap, icons, custom css, uploaded member photos
-  Program.cs         service registration and the request pipeline
+  Program.cs         service registration, the authorization policy, the request pipeline
   appsettings.json   connection string
+
+MVCGymProject.Tests/
+  Infrastructure/    FakeUnitOfWork, FakeRepository and TestData (mapper and builders)
+  ExampleTests.cs    the two examples of the pattern
+
+docs/screenshots/    the images used in this README
 ```
 
 ## Business rules the system enforces
@@ -230,6 +343,9 @@ in the database.
   session does not exist.
 
 ## Notes
+
+- The management pages are administrators only. A member account reaches its own
+  profile and the change password page, nothing else.
 
 - The plans page has no create action and the health record has no edit page,
   because the course document defines those controllers with view, edit,
