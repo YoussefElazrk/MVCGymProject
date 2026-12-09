@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using MVCGymProject.BLL.Services.Interfaces;
 using MVCGymProject.PL.Models;
 using System.Diagnostics;
 
@@ -6,9 +7,17 @@ namespace MVCGymProject.PL.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IDashboardService _dashboardService;
+
+    public HomeController(IDashboardService dashboardService)
     {
-        return View();
+        _dashboardService = dashboardService;
+    }
+
+    public async Task<IActionResult> Index(CancellationToken ct)
+    {
+        var summary = await _dashboardService.GetSummaryAsync(ct);
+        return View(summary);
     }
 
     public IActionResult Privacy()

@@ -58,14 +58,26 @@
             <li class="nav-item">
               <a class="nav-link @ActiveClass("MemberSession") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="MemberSession" asp-action="Index">Sessions Schedule</a>
             </li>
-            <li class="nav-item">
-              <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
-                <button type="submit"
-                  class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
-                  Logout
-                </button>
-              </form>
-            </li>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+              <li class="nav-item">
+                <a class="nav-link @ActiveClass("Dashboard") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+              </li>
+              <li class="nav-item">
+                <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline">
+                  <button type="submit"
+                    class="btn btn-link nav-link px-3 py-2 mx-2 fw-bolder fs-5 text-black-alternative">
+                    Logout
+                  </button>
+                </form>
+              </li>
+            }
+            else
+            {
+              <li class="nav-item">
+                <a class="nav-link @ActiveClass("Account") px-3 py-2 mx-2 fw-bolder fs-5" asp-controller="Account" asp-action="Login">Sign in</a>
+              </li>
+            }
           </ul>
         </div>
       </div>
