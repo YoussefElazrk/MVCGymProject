@@ -7,14 +7,11 @@ using MVCGymProject.DAL.Models.Identity;
 namespace MVCGymProject.PL.Data;
 
 /// <summary>
-/// Applies the migrations, creates the roles and seeds the first admin account
-/// the first time the site runs against an empty database.
+/// Applies the migrations, creates the roles, seeds the starting plans and makes
+/// sure there is at least one administrator the first time the site runs.
 /// </summary>
 public static class DbInitializer
 {
-    public const string AdminRole = "Admin";
-    public const string StaffRole = "Staff";
-
     public static async Task InitializeAsync(IServiceProvider services)
     {
         var context = services.GetRequiredService<GymDbContext>();
@@ -25,7 +22,7 @@ public static class DbInitializer
 
         await context.Database.MigrateAsync();
 
-        foreach (var roleName in new[] { AdminRole, StaffRole })
+        foreach (var roleName in new[] { AppRoles.Admin, AppRoles.Member })
         {
             if (!await roleManager.RoleExistsAsync(roleName))
             {
@@ -71,38 +68,74 @@ public static class DbInitializer
             logger.LogInformation("Seeded the three starting plans.");
         }
 
-        var email = configuration["SeedAdmin:Email"];
-        var password = configuration["SeedAdmin:Password"];
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-        {
-            logger.LogInformation("SeedAdmin is not configured, no admin account was created.");
-            return;
-        }
+        // One administrator and one member, created only when they are missing, so
+        // the site works on a fresh clone without editing any file by hand. An
+        // existing account keeps its password: changing SeedAdmin:Password later
+        // does not overwrite it.
+        await EnsureAccountAsync(userManager, logger, AppRoles.Admin,
+            configuration["SeedAdmin:Email"] ?? "admin@gym.local",
+            configuration["SeedAdmin:Password"],
+            "Gym", "Admin");
 
-        var admin = await userManager.FindByEmailAsync(email);
-        if (admin is null)
+        await EnsureAccountAsync(userManager, logger, AppRoles.Member,
+            configuration["SeedMember:Email"] ?? "member@gym.local",
+            configuration["SeedMember:Password"],
+            "Demo", "Member");
+    }
+
+    private static async Task EnsureAccountAsync(
+        UserManager<ApplicationUser> userManager,
+        ILogger logger,
+        string role,
+        string email,
+        string? configuredPassword,
+        string firstName,
+        string lastName)
+    {
+        var account = await userManager.FindByEmailAsync(email);
+
+        if (account is null)
         {
-            admin = new ApplicationUser
+            var generated = string.IsNullOrWhiteSpace(configuredPassword);
+            var password = generated ? GeneratePassword() : configuredPassword!;
+
+            account = new ApplicationUser
             {
                 UserName = email,
                 Email = email,
-                FirstName = "Gym",
-                LastName = "Admin",
+                FirstName = firstName,
+                LastName = lastName,
                 EmailConfirmed = true
             };
 
-            var created = await userManager.CreateAsync(admin, password);
+            var created = await userManager.CreateAsync(account, password);
             if (!created.Succeeded)
             {
-                logger.LogWarning("The admin account could not be created: {Errors}",
-                    string.Join("; ", created.Errors.Select(e => e.Description)));
+                logger.LogWarning("The {Role} account {Email} could not be created: {Errors}",
+                    role, email, string.Join("; ", created.Errors.Select(e => e.Description)));
                 return;
+            }
+
+            if (generated)
+            {
+                // Printed once so a fresh database can be signed in to. Set the password
+                // in user secrets to choose it yourself.
+                logger.LogWarning("Created the {Role} account {Email} with the generated password {Password}. Sign in and change it from My account, or set a fixed password in user secrets before the first run.", role, email, password);
             }
         }
 
-        if (!await userManager.IsInRoleAsync(admin, AdminRole))
+        if (!await userManager.IsInRoleAsync(account, role))
         {
-            await userManager.AddToRoleAsync(admin, AdminRole);
+            await userManager.AddToRoleAsync(account, role);
         }
+    }
+
+    /// <summary>
+    /// A password that satisfies the identity rules above: letters and at least one
+    /// digit, well over the six character minimum.
+    /// </summary>
+    private static string GeneratePassword()
+    {
+        return $"Gym-{Guid.NewGuid():N}"[..12] + "1a";
     }
 }

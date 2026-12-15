@@ -1,0 +1,59 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My account";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary-color text-white py-4 text-center">
+                <i class="bi bi-person-circle display-5 d-block mb-2"></i>
+                <h4 class="mb-0">My account</h4>
+            </div>
+            <div class="card-body p-4">
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Name</dt>
+                    <dd class="col-sm-8">@Model.FullName</dd>
+
+                    <dt class="col-sm-4">Email</dt>
+                    <dd class="col-sm-8">@Model.Email</dd>
+
+                    <dt class="col-sm-4">Role</dt>
+                    <dd class="col-sm-8">
+                        @foreach (var role in Model.Roles)
+                        {
+                            <span class="badge bg-primary-color me-1">@role</span>
+                        }
+                    </dd>
+                </dl>
+
+                <p class="text-muted small">
+                    @if (Model.Roles.Contains(AppRoles.Admin))
+                    {
+                        <span>As an administrator you can open every page of the gym, and add or remove accounts.</span>
+                    }
+                    else
+                    {
+                        <span>A member account can sign in and change its own password. The gym pages are managed by an administrator.</span>
+                    }
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-action="ChangePassword" class="btn btn-fill">
+                        <i class="bi bi-key me-1"></i>Change password
+                    </a>
+                    @if (Model.Roles.Contains(AppRoles.Admin))
+                    {
+                        <a asp-action="Users" class="btn btn-outline">
+                            <i class="bi bi-people me-1"></i>Accounts
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline">
+                            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                        </a>
+                    }
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline">Back to home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
